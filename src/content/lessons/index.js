@@ -1,8 +1,27 @@
+import { optionsSections, optionsSources } from "./options";
 import { darvasSections, darvasSources } from "./darvas";
 
 // Add lessons here to populate the library and lesson navigation together.
 // Guides use the shared article renderer; interactive lessons select a component.
 export const lessons = [
+  {
+    slug: "options",
+    title: "Options Basics",
+    category: "Options",
+    format: "Interactive guide",
+    level: "Beginner",
+    duration: "6 min read",
+    description:
+      "Compare calls and puts, read a contract and see how a stock’s closing price changes your profit or loss.",
+    kind: "guide",
+    outcomes: [
+      "Understand strikes and premiums",
+      "Find the break-even price",
+      "Recognize exercise and assignment risk",
+    ],
+    sections: optionsSections,
+    sources: optionsSources,
+  },
   {
     slug: "order-book",
     title: "Order Book Lab",
@@ -43,4 +62,13 @@ export function getLesson(slug) {
 }
 export function lessonHref(slug, section) {
   return `#learn/${slug}${section ? `/${section}` : ""}`;
+}
+
+export const categories = [
+  ...new Set(lessons.map((lesson) => lesson.category)),
+];
+export function categoryHref(category) {
+  return category
+    ? `#learn/category/${category.toLowerCase().replaceAll(" ", "-")}`
+    : "#learn";
 }

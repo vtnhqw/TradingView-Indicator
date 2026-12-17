@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef } from "react";
 import {
   ArrowUpRight,
   BookOpen,
+  Calculator,
   GitFork,
   LayoutDashboard,
   Layers,
@@ -22,7 +23,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useTheme } from "@/lib/use-theme";
 import { Overview } from "@/components/overview";
 import { LazyOrderBookLab as OrderBookLab } from "@/components/lazy-order-book-lab";
-import { getLesson } from "@/content/lessons";
+import { categories, categoryHref, getLesson } from "@/content/lessons";
 import { PageBoundary } from "@/components/page-boundary";
 import { PageScrollbar } from "@/components/page-scrollbar";
 import { usePageNavigation, useRouteEffects } from "@/lib/page-navigation";
@@ -37,10 +38,12 @@ const LearnPage = lazy(() =>
     default: module.LearnPage,
   })),
 );
+const CompoundCalculator = lazy(() => import("@/components/compound-calculator"));
 const routes = {
-  overview: "Overview",
-  indicators: "Indicators",
-  learn: "Learn",
+  overview: { name: "Overview", icon: LayoutDashboard },
+  indicators: { name: "Indicators", icon: Layers },
+  learn: { name: "Learn", icon: BookOpen },
+  calculator: { name: "Compound interest calculator", icon: Calculator, iconOnly: true },
 };
 // Runs inside Suspense, after the destination content is ready to receive focus.
 function RouteEffects({ navigation, complete, title, sectionId }) {
@@ -54,6 +57,9 @@ export default function App() {
   const { navigation, navigate, complete } = usePageNavigation();
   const [activeRoute, lessonSlug, sectionId] = navigation.route.split("/");
   const lesson = activeRoute === "learn" ? getLesson(lessonSlug) : null;
+  const category = activeRoute === "learn" && lessonSlug === "category"
+    ? categories.find(topic => categoryHref(topic) === `#${navigation.route}`)
+    : undefined;
   const labSession = useRef({});
   const { theme, toggleTheme } = useTheme();
   return (
@@ -71,47 +77,48 @@ export default function App() {
         </a>
         <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
           <div
-            className={`page-wrap flex min-h-16 flex-wrap items-center gap-x-8 gap-y-2 py-3 sm:py-0 ${standalone ? "" : "sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"}`}
+            className={`page-wrap flex min-h-16 flex-wrap items-center gap-x-2 gap-y-2 py-3 sm:py-0 md:gap-x-8 ${standalone ? "" : "sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"}`}
           >
             <a
               href={standalone ? "../index.html" : "#overview"}
               className="flex items-center gap-2.5 font-semibold tracking-tight"
               aria-label="Terminal home"
             >
-              <TerminalSquare aria-hidden="true" className="size-8 shrink-0" />
+              <TerminalSquare aria-hidden="true" className="size-8 shrink-0 rounded-lg bg-primary p-1.5 text-primary-foreground" />
               <span>
-                terminal<span className="text-muted-foreground">.</span>
+                terminal<span className="text-blue-500">.</span>
               </span>
             </a>
             {!standalone && (
               <nav
                 aria-label="Primary navigation"
-                className="order-3 flex w-full justify-center gap-1 sm:order-none sm:w-auto"
+                className="order-3 flex w-full justify-center gap-1 sm:order-none sm:w-auto [&_a]:h-9 [&_a[aria-current]]:bg-blue-500/10 [&_a[aria-current]]:text-blue-700 dark:[&_a[aria-current]]:text-blue-300"
               >
-                {Object.entries(routes).map(([key, name]) => {
-                  const Icon =
-                    key === "overview"
-                      ? LayoutDashboard
-                      : key === "indicators"
-                        ? Layers
-                        : BookOpen;
-                  return (
+                {Object.entries(routes).map(([key, { name, icon: Icon, iconOnly }]) => {
+                  const link = (
                     <Button
                       key={key}
                       variant={activeRoute === key ? "secondary" : "ghost"}
-                      size="sm"
-                      className="flex-none"
+                      size={iconOnly ? "icon-sm" : "sm"}
+                      className={iconOnly ? "w-9" : "flex-none max-[380px]:px-1.5"}
                       asChild
                     >
                       <a
                         href={`#${key}`}
+                        aria-label={iconOnly ? name : undefined}
                         aria-current={activeRoute === key ? "page" : undefined}
                       >
-                        <Icon className="size-3.5" />
-                        {name}
+                        <Icon className={iconOnly ? "size-4" : "size-3.5 max-[365px]:hidden"} />
+                        {!iconOnly && name}
                       </a>
                     </Button>
                   );
+                  return iconOnly ? (
+                    <Tooltip key={key}>
+                      <TooltipTrigger asChild>{link}</TooltipTrigger>
+                      <TooltipContent>{name}</TooltipContent>
+                    </Tooltip>
+                  ) : link;
                 })}
               </nav>
             )}
@@ -163,12 +170,15 @@ export default function App() {
           >
           {standalone ? (
             <OrderBookLab standalone session={labSession.current} />
+          ) : activeRoute === "calculator" ? (
+            <CompoundCalculator />
           ) : activeRoute === "indicators" ? (
             <IndicatorLibrary indicatorKey={lessonSlug} navigate={navigate} />
           ) : activeRoute === "learn" ? (
             <LearnPage
               key={lessonSlug || "library"}
               session={labSession.current}
+              category={category}
               slug={lessonSlug}
               section={sectionId}
             />
@@ -178,8 +188,8 @@ export default function App() {
             <RouteEffects
               navigation={navigation}
               complete={complete}
-              title={standalone ? "Order Book Lab" : lesson?.title || routes[activeRoute]}
-              sectionId={activeRoute === "learn" ? sectionId : undefined}
+              title={standalone ? "Order Book Lab" : lesson?.title || category || routes[activeRoute].name}
+              sectionId={lesson ? sectionId : undefined}
             />
           </Suspense>
           </PageBoundary>

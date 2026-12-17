@@ -2,9 +2,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Code2,
-  Layers,
-  Bell,
+  Calculator,
+  FlaskConical,
+  ChartCandlestick,
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,12 +18,12 @@ import {
 } from "@/components/ui/card";
 import { MarketChart } from "./market-chart";
 import { IndicatorArt } from "./indicator-art";
-import { lessons } from "@/content/lessons";
+import { lessons, lessonHref } from "@/content/lessons";
 import { indicators } from "@/lib/indicators";
 
 export function Overview({ theme }) {
   return (
-    <div className="space-y-12 py-10 sm:py-14">
+    <div className="space-y-10 py-8 sm:py-10">
       <section className="grid items-center gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
         <div className="py-3">
           <Badge
@@ -31,7 +31,7 @@ export function Overview({ theme }) {
             className="mb-6 gap-2 rounded-full px-3 py-1 font-normal"
           >
             <span className="size-1.5 rounded-full bg-blue-500" />
-            Open source. Built for clarity.
+            TradingView tools and lessons
           </Badge>
           <h1 className="text-4xl leading-[1.12] font-semibold tracking-[-.045em] sm:text-5xl xl:text-6xl">
             A clearer view
@@ -39,8 +39,8 @@ export function Overview({ theme }) {
             of every move<span className="text-blue-500">.</span>
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground">
-            Less noise. More understanding. Explore thoughtful TradingView
-            indicators and learn how markets work, one interaction at a time.
+            Explore open-source TradingView indicators, practice reading an
+            order book, or see how options work with an interactive example.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button size="lg" asChild>
@@ -73,34 +73,51 @@ export function Overview({ theme }) {
         </div>
         <MarketChart theme={theme} />
       </section>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-4">
+      <section
+        aria-label="Lessons and tools"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {[
-          [Code2, "03", "Open-source indicators"],
-          [Bell, "07", "Available alert conditions"],
-          [Layers, "07", "Moving-average layers"],
-          [
-            BookOpen,
-            String(lessons.length).padStart(2, "0"),
-            "Learning resources",
-          ],
-        ].map(([Icon, number, label]) => (
-          <div key={label} className="bg-card px-5 py-5 sm:px-7">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-mono text-2xl tracking-tight">
-                {number}
-              </span>
-              <Icon className="size-4 text-muted-foreground" />
+          ...lessons.map((lesson) => ({
+            title: lesson.title,
+            href: lessonHref(lesson.slug),
+            label: lesson.category,
+            icon:
+              lesson.kind === "lab"
+                ? FlaskConical
+                : lesson.slug === "darvas"
+                  ? ChartCandlestick
+                  : BookOpen,
+          })),
+          {
+            title: "Compound interest",
+            label: "Calculator",
+            href: "#calculator",
+            icon: Calculator,
+          },
+        ].map(({ title, label, href, icon: Icon }) => (
+          <a
+            key={href}
+            href={href}
+            className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-primary/35 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
+              <Icon className="size-5" />
+            </span>
+            <div>
+              <p className="text-xs text-muted-foreground">{label}</p>
+              <h2 className="mt-1 text-sm font-semibold">{title}</h2>
             </div>
-            <p className="text-xs text-muted-foreground">{label}</p>
-          </div>
+            <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5" />
+          </a>
         ))}
-      </div>
+      </section>
       <section>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow mb-2">A focused toolkit</p>
+            <p className="eyebrow mb-2">Pine Script v6</p>
             <h2 className="text-2xl font-semibold tracking-tight">
-              Find the context you’re missing.
+              Indicator library
             </h2>
           </div>
           <Button variant="ghost" size="sm" asChild>
@@ -114,7 +131,7 @@ export function Overview({ theme }) {
           {indicators.map((item) => (
             <Card
               key={item.key}
-              className="gap-0 overflow-hidden py-0 shadow-xs"
+              className="relative gap-0 overflow-hidden py-0 shadow-xs transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring"
             >
               <IndicatorArt kind={item.key} compact />
               <CardHeader className="pt-5">
@@ -125,8 +142,15 @@ export function Overview({ theme }) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="mt-auto pt-4 pb-5">
-                <Button variant="link" className="h-auto p-0" asChild>
-                  <a href={`#indicators/${item.key}`} aria-label={`Explore ${item.title}`}>
+                <Button
+                  variant="link"
+                  className="h-auto p-0 after:absolute after:inset-0"
+                  asChild
+                >
+                  <a
+                    href={`#indicators/${item.key}`}
+                    aria-label={`Explore ${item.title}`}
+                  >
                     Explore indicator
                     <ArrowUpRight />
                   </a>
@@ -135,27 +159,6 @@ export function Overview({ theme }) {
             </Card>
           ))}
         </div>
-      </section>
-      <section className="grid gap-6 rounded-xl border bg-muted/30 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
-        <div>
-          <div className="mb-4 flex items-center gap-2">
-            <BookOpen className="size-4 text-blue-500" />
-            <p className="eyebrow">Learn by doing</p>
-          </div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Go beyond the chart.
-          </h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            Watch liquidity form, walls get tested, and spreads change. Build
-            your understanding in a hands-on order book simulation.
-          </p>
-        </div>
-        <Button asChild>
-          <a href="#learn/order-book">
-            Enter the Order Book Lab
-            <ArrowRight />
-          </a>
-        </Button>
       </section>
     </div>
   );

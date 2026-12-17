@@ -121,14 +121,13 @@ export function IndicatorLibrary({ indicatorKey, navigate }) {
     }
   }, [manual, detail]);
   return (
-    <div className="space-y-8 py-10 sm:py-12">
+    <div className="space-y-7 py-8 sm:py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-3">The indicator library</p>
           <h1 className="page-title">A little more perspective.</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-            Open-source tools for understanding price, trends, and momentum.
-            Explore the logic, then make it part of your chart.
+          <p className="mt-3 max-w-2xl text-base leading-6 text-muted-foreground">
+            Compare price, trend and momentum indicators. Preview the logic or copy the source directly into TradingView.
           </p>
         </div>
         <Badge variant="outline" className="gap-1.5">
@@ -138,7 +137,7 @@ export function IndicatorLibrary({ indicatorKey, navigate }) {
       </header>
       <Tabs value={filter} onValueChange={setFilter} className="gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-          <TabsList aria-label="Filter indicators">
+          <TabsList className="max-w-full max-[380px]:[&_button]:px-1.5 max-[380px]:[&_button]:text-xs" aria-label="Filter indicators">
             <TabsTrigger value="all">All indicators</TabsTrigger>
             <TabsTrigger value="overlay">Overlay</TabsTrigger>
             <TabsTrigger value="pane">Separate pane</TabsTrigger>
@@ -149,11 +148,18 @@ export function IndicatorLibrary({ indicatorKey, navigate }) {
           </span>
         </div>
         <TabsContent value={filter}>
+          {filter !== "all" && (
+            <p className="mb-4 text-sm text-muted-foreground">
+              {filter === "overlay"
+                ? "Overlays draw lines on the price chart so you can compare them with each candle."
+                : "Separate pane indicators appear below the price chart and use their own scale."}
+            </p>
+          )}
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map((indicator) => (
               <Card
                 key={indicator.key}
-                className="gap-0 overflow-hidden py-0 shadow-xs"
+                className="gap-0 overflow-hidden py-0 shadow-xs transition-shadow hover:shadow-md"
               >
                 <IndicatorArt kind={indicator.key} />
                 <CardHeader className="gap-3 pt-6">

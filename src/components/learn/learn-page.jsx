@@ -6,8 +6,8 @@ import { LessonLayout } from "./lesson-layout";
 import { LessonArticle } from "./lesson-article";
 
 const interactiveLessons = { "order-book": OrderBookLab };
-export function LearnPage({ slug, section, session }) {
-  if (!slug) return <LessonLibrary />;
+export function LearnPage({ slug, section, session, category }) {
+  if (!slug || category) return <LessonLibrary category={category} />;
   const lesson = getLesson(slug);
   if (!lesson)
     return (

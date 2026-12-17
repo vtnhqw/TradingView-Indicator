@@ -68,6 +68,10 @@ The build validates that every `indicators/*.pine` file is included in the catal
 
 The standalone lesson URL remains `note/level2_orderbook_cheatsheet.html`. Both entry pages use the same React components. The `#learn` route opens the lesson library. Lessons have independent URLs: `#learn/order-book` for the simulator and `#learn/darvas` for the documentation guide. Darvas sections are linkable, for example `#learn/darvas/worked-example`. `#home` opens the overview, while legacy `#note` and `#lab` shortcuts still open the Order Book Lab.
 
+The calculator icon opens `#calculator`. It charts contributions, interest on deposits and interest on previous interest. The projection assumes month-end deposits at a fixed annual rate. Currency selection changes the display without converting amounts.
+
+Browse topics from `#learn` or link to a filter such as `#learn/category/options`. The beginner guide at `#learn/options` includes an interactive example at `#learn/options/payoff`. Switch between a purchased call and put and move the stock price with the slider or arrow keys to compare results at expiration.
+
 The Order Book Lab preserves BTC, AAPL, and EUR/USD, seven scripted scenarios, speed selection, pause/resume, reset, event logging, cumulative depth, and maximized viewing. Its engine is isolated from rendering in `src/lib/simulator.js`. Simulation timers stop when the page is hidden or the lab unmounts. All simulator data is illustrative.
 
 The overview retains TradingView's Apple (`NASDAQ:AAPL`) Symbol Overview widget for actual quotes, candlesticks, volume, and selectable time ranges. Moving averages are disabled. The chart follows the selected theme and requires an internet connection. Public Nasdaq widget data may be delayed. Failures provide a retry control and a direct AAPL link. Loading an iframe does not guarantee quotes are available; reload remains accessible. The widget does not run the repository's custom Pine indicators.
@@ -87,10 +91,10 @@ The Learn area separates the lesson library from individual guides and labs. It 
 To add a reading lesson:
 
 1. Create a content module in `src/content/lessons/` (use `darvas.js` as an example).
-2. Add its metadata, unique `slug`, `kind: "guide"`, `sections`, and `sources` to `src/content/lessons/index.js`.
+2. Add its `category`, metadata, unique `slug`, `kind: "guide"`, `sections`, and `sources` to `src/content/lessons/index.js`.
 3. Give every section a unique stable `id` and `title`. Supported content includes `paragraphs`, `bullets`, `table`, `paragraphsAfter`, `callout`, `question`, and source references. Register custom illustrations in `lesson-article.jsx` only when needed.
 
-The library cards, lesson sidebar, section navigation, and lesson links use this registry automatically. Interactive lessons also register their React component in `src/components/learn/learn-page.jsx`. Preserve existing slugs and section IDs so saved links keep working.
+The library cards, topic filters, lesson sidebar, section navigation and lesson links use this registry automatically. Set `figure` on a section and register the matching component in `lesson-article.jsx` for an inline illustration. Card illustrations live in `lesson-art.jsx`. Interactive lessons also register their React component in `src/components/learn/learn-page.jsx`. Preserve existing slugs and section IDs so saved links keep working.
 
 ### Repository layout
 

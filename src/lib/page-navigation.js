@@ -4,7 +4,7 @@ const aliases = { home: "overview", note: "learn/order-book", lab: "learn/order-
 function routeFromHash(hash) {
   const route = hash.slice(1);
   if (Object.hasOwn(aliases, route)) return aliases[route];
-  return /^(overview|indicators|learn)(\/|$)/.test(route) ? route : "overview";
+  return /^(overview|indicators|learn|calculator)(\/|$)/.test(route) ? route : "overview";
 }
 
 function readEntry() {
@@ -100,7 +100,7 @@ export function usePageNavigation() {
       const link = event.target.closest?.("a[href]");
       if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
       const url = new URL(link.href);
-      if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !/^#(overview|home|indicators|learn|lab|note)(\/|$)/.test(url.hash)) return;
+      if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !/^#(overview|home|indicators|learn|calculator|lab|note)(\/|$)/.test(url.hash)) return;
       event.preventDefault();
       navigate(url.hash);
     };

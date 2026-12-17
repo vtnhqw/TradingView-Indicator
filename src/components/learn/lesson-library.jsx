@@ -1,10 +1,9 @@
 import {
   ArrowRight,
   BookOpen,
-  FlaskConical,
-  Clock3,
   Check,
-  GraduationCap,
+  Clock3,
+  FlaskConical,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,96 +15,114 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import { lessons, lessonHref } from "@/content/lessons";
+import {
+  categories,
+  categoryHref,
+  lessons,
+  lessonHref,
+} from "@/content/lessons";
+import { LessonArt } from "./lesson-art";
 
-export function LessonLibrary() {
+export function LessonLibrary({ category }) {
+  const visible = lessons.filter(
+    (lesson) => !category || lesson.category === category,
+  );
   return (
-    <div className="space-y-9 py-10 sm:py-12">
-      <header className="max-w-3xl">
-        <Badge variant="outline" className="mb-5 gap-2">
-          <GraduationCap className="size-3.5" />
-          Terminal Learn
-        </Badge>
-        <h1 className="page-title max-w-xl leading-tight">
+    <div className="space-y-7 py-8 sm:py-10">
+      <header>
+        <p className="eyebrow mb-3">Lesson library</p>
+        <h1 className="page-title leading-tight">
           Learn the market, one lesson at a time.
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-          Build your understanding with focused guides and hands-on labs. Choose
-          a topic, follow the explanation, and explore at your own pace.
+        <p className="mt-3 text-base leading-6 text-muted-foreground">
+          Pick a topic and try a hands-on example. Each lesson stands on its
+          own.
         </p>
       </header>
-      <div className="flex items-center justify-between border-b pb-4">
-        <h2 className="font-semibold">All lessons</h2>
-        <span className="text-xs text-muted-foreground">
-          {lessons.length} lessons · Guides & interactive labs
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <nav
+          aria-label="Lesson categories"
+          className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap"
+        >
+          {[undefined, ...categories].map((topic) => (
+            <Button
+              key={topic || "all"}
+              variant={topic === category ? "default" : "outline"}
+              className="h-10 rounded-full px-2 text-[13px] sm:h-9 sm:px-4 sm:text-sm"
+              asChild
+            >
+              <a
+                href={categoryHref(topic)}
+                aria-current={topic === category ? "page" : undefined}
+              >
+                {topic || "All lessons"}
+              </a>
+            </Button>
+          ))}
+        </nav>
+        <span
+          className="text-sm text-muted-foreground max-sm:sr-only"
+          role="status"
+        >
+          {visible.length} {visible.length === 1 ? "lesson" : "lessons"}
         </span>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        {lessons.map((lesson, index) => {
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {visible.map((lesson) => {
           const Icon = lesson.kind === "lab" ? FlaskConical : BookOpen;
           return (
-            <Card key={lesson.slug} className="gap-5 overflow-hidden shadow-xs">
-              <CardHeader>
-                <div className="mb-5 flex items-center justify-between">
-                  <span className="flex size-12 items-center justify-center rounded-xl border bg-muted/50">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    LESSON {String(index + 1).padStart(2, "0")}
-                  </span>
+            <Card
+              key={lesson.slug}
+              className="group relative min-w-0 gap-0 overflow-hidden py-0 shadow-xs transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-md focus-within:ring-2 focus-within:ring-ring"
+            >
+              <LessonArt slug={lesson.slug} />
+              <CardHeader className="gap-3 px-5 pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="eyebrow">{lesson.category}</p>
+                  <Badge variant="secondary">{lesson.level}</Badge>
                 </div>
-                <p className="eyebrow">{lesson.category}</p>
                 <CardTitle>
-                  <h2 className="text-xl tracking-tight">{lesson.title}</h2>
+                  <h2 className="text-xl tracking-tight">
+                    <a
+                      className="outline-none after:absolute after:inset-0"
+                      href={lessonHref(lesson.slug)}
+                      aria-label={`${lesson.kind === "lab" ? "Open" : "Read"} ${lesson.title}`}
+                    >
+                      {lesson.title}
+                    </a>
+                  </h2>
                 </CardTitle>
-                <CardDescription className="max-w-lg leading-6">
+                <CardDescription className="leading-6">
                   {lesson.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">{lesson.format}</Badge>
-                  <Badge variant="outline">{lesson.level}</Badge>
-                </div>
+              <CardContent className="mt-auto px-5 py-5">
                 <ul className="space-y-2">
                   {lesson.outcomes.map((outcome) => (
                     <li
                       key={outcome}
-                      className="flex items-center gap-2 text-sm text-muted-foreground"
+                      className="flex items-start gap-2 text-sm leading-5"
                     >
-                      <Check className="size-3.5 shrink-0" />
+                      <Check className="bid-text mt-0.5 size-4 shrink-0" />
                       {outcome}
                     </li>
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter className="mt-auto flex-wrap justify-between gap-4 border-t pt-5">
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <CardFooter className="flex-wrap gap-x-3 gap-y-1 border-t bg-muted/20 px-5 py-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Icon className="size-3.5" />
+                  {lesson.format}
+                </span>
+                <span className="flex items-center gap-1.5">
                   <Clock3 className="size-3.5" />
                   {lesson.duration}
                 </span>
-                <Button asChild>
-                  <a href={lessonHref(lesson.slug)}>
-                    {lesson.kind === "lab" ? "Open" : "Read"} {lesson.title}
-                    <ArrowRight />
-                  </a>
-                </Button>
+                <ArrowRight className="ml-auto size-4 text-foreground transition-transform motion-safe:group-hover:translate-x-1" />
               </CardFooter>
             </Card>
           );
         })}
-      </div>
-      <div className="grid gap-4 rounded-xl border bg-muted/25 p-6 sm:grid-cols-[auto_1fr]">
-        <BookOpen className="mt-1 size-5 text-muted-foreground" />
-        <div>
-          <h2 className="text-sm font-semibold">Choose your starting point</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-            New to market mechanics? Start with the Order Book Lab. Already
-            comfortable with price charts? Read the Darvas guide to connect a
-            chart pattern with a defined trading plan. Each lesson stands on its
-            own.
-          </p>
-        </div>
       </div>
     </div>
   );

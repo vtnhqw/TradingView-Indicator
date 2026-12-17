@@ -19,8 +19,9 @@ import {
 import { lessons, lessonHref } from "@/content/lessons";
 import { DarvasDiagram } from "./darvas-diagram";
 import { useActiveSection } from "@/lib/use-active-section";
+import { OptionPayoff } from "./option-payoff";
 
-const figures = { darvas: DarvasDiagram };
+const figures = { darvas: DarvasDiagram, optionPayoff: OptionPayoff };
 function SourceLink({ source }) {
   return (
     <a
@@ -57,12 +58,26 @@ export function LessonArticle({ lesson, activeSection }) {
     heading?.focus({ preventScroll: true });
   }
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_180px]">
-      <aside className="order-first border-b pb-5 xl:sticky xl:top-24 xl:order-last xl:border-b-0 xl:border-l xl:pb-0 xl:pl-5">
-        <p className="eyebrow mb-3">On this page</p>
+    <article className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_180px] xl:gap-8">
+      <header className="min-w-0 max-w-3xl xl:border-b xl:pb-6">
+        <div className="mb-4 flex flex-wrap gap-2">
+          <Badge variant="secondary">{lesson.format}</Badge>
+          <Badge variant="outline">{lesson.level}</Badge>
+        </div>
+        <h1 className="page-title leading-tight">{lesson.title}</h1>
+        <p className="mt-4 text-base leading-7 text-muted-foreground">
+          {lesson.description}
+        </p>
+        <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
+          <Clock3 className="size-3.5" />
+          {lesson.duration}
+        </div>
+      </header>
+      <aside className="min-w-0 border-y py-4 xl:sticky xl:top-24 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-t-0 xl:pt-0 xl:border-b-0 xl:border-l xl:pb-0 xl:pl-5">
+        <p className="eyebrow mb-2">On this page</p>
         <nav
           aria-label="On this page"
-          className="flex flex-wrap gap-x-5 gap-y-2 xl:flex-col"
+          className="flex flex-wrap gap-x-4 gap-y-1.5 xl:flex-col"
         >
           {lesson.sections.map((section) => (
             <a
@@ -72,29 +87,14 @@ export function LessonArticle({ lesson, activeSection }) {
               aria-current={
                 visibleSection === section.id ? "location" : undefined
               }
-              className={`text-xs leading-5 hover:text-foreground hover:underline ${visibleSection === section.id ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+              className={`py-1 text-[13px] leading-5 hover:underline ${visibleSection === section.id ? "font-semibold text-blue-700 dark:text-blue-400" : "text-muted-foreground"}`}
             >
               {section.title}
             </a>
           ))}
         </nav>
       </aside>
-      <article className="min-w-0 max-w-3xl">
-        <header className="mb-9 border-b pb-7">
-          <div className="mb-4 flex flex-wrap gap-2">
-            <Badge variant="secondary">{lesson.format}</Badge>
-            <Badge variant="outline">{lesson.level}</Badge>
-          </div>
-          <h1 className="page-title leading-tight">{lesson.title}</h1>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            {lesson.description}
-          </p>
-          <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
-            <Clock3 className="size-3.5" />
-            {lesson.duration}
-            <span aria-hidden="true">·</span>Educational guide
-          </div>
-        </header>
+      <div className="min-w-0 max-w-3xl">
         <div className="space-y-10">
           {lesson.sections.map((section, index) => {
             const Figure = figures[section.figure];
@@ -107,7 +107,7 @@ export function LessonArticle({ lesson, activeSection }) {
                 <h2
                   id={`section-${section.id}`}
                   tabIndex={-1}
-                  className="scroll-mt-40 text-xl font-semibold tracking-tight outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring sm:scroll-mt-24"
+                  className="scroll-mt-32 text-xl font-semibold tracking-tight outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring sm:scroll-mt-24"
                 >
                   <span
                     aria-hidden="true"
@@ -120,13 +120,13 @@ export function LessonArticle({ lesson, activeSection }) {
                 {section.paragraphs?.map((text) => (
                   <p
                     key={text}
-                    className="text-sm leading-7 text-muted-foreground"
+                    className="text-[15px] leading-7 text-foreground/85 sm:text-base"
                   >
                     {text}
                   </p>
                 ))}
                 {section.bullets && (
-                  <ul className="list-disc space-y-3 pl-5 text-sm leading-7 text-muted-foreground marker:text-foreground">
+                  <ul className="list-disc space-y-3 pl-5 text-[15px] leading-7 text-foreground/85 marker:text-blue-500 sm:text-base">
                     {section.bullets.map((text) => (
                       <li key={text}>{text}</li>
                     ))}
@@ -139,7 +139,10 @@ export function LessonArticle({ lesson, activeSection }) {
                       <TableHeader>
                         <TableRow>
                           {section.table.headers.map((label) => (
-                            <TableHead key={label} className="bg-muted/50 px-4">
+                            <TableHead
+                              key={label}
+                              className="bg-muted/50 px-3 py-2 whitespace-normal sm:px-4"
+                            >
                               {label}
                             </TableHead>
                           ))}
@@ -148,10 +151,10 @@ export function LessonArticle({ lesson, activeSection }) {
                       <TableBody>
                         {section.table.rows.map(([label, value]) => (
                           <TableRow key={label}>
-                            <TableCell className="px-4 py-3 text-muted-foreground whitespace-normal">
+                            <TableCell className="px-3 py-3 text-muted-foreground whitespace-normal sm:px-4">
                               {label}
                             </TableCell>
-                            <TableCell className="px-4 py-3 font-medium whitespace-normal">
+                            <TableCell className="px-3 py-3 font-medium whitespace-normal sm:px-4">
                               {value}
                             </TableCell>
                           </TableRow>
@@ -163,7 +166,7 @@ export function LessonArticle({ lesson, activeSection }) {
                 {section.paragraphsAfter?.map((text) => (
                   <p
                     key={text}
-                    className="text-sm leading-7 text-muted-foreground"
+                    className="text-[15px] leading-7 text-foreground/85 sm:text-base"
                   >
                     {text}
                   </p>
@@ -198,7 +201,7 @@ export function LessonArticle({ lesson, activeSection }) {
                   <div className="flex flex-col gap-1 text-xs leading-5 text-muted-foreground">
                     {section.sources.map((id) => (
                       <span key={id}>
-                        Reference: <SourceLink source={lesson.sources[id]} />
+                        <SourceLink source={lesson.sources[id]} />
                       </span>
                     ))}
                   </div>
@@ -229,7 +232,7 @@ export function LessonArticle({ lesson, activeSection }) {
             </Button>
           )}
         </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 }
